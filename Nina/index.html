@@ -537,7 +537,7 @@
         skuCaption.hidden = false;
       }
       function syncSkuLayout() {
-        var isSku = !!(lastProduct && (lastProduct.dataset.category === 'Solid Modal' || lastProduct.dataset.category === 'Printed Modal' || lastProduct.dataset.category === 'Bamboo Jersey' || lastProduct.dataset.category === 'Liquid Jersey' || lastProduct.dataset.category === 'Premium Jersey') && !colorPanel.hidden);
+        var isSku = !!(lastProduct && (lastProduct.dataset.category === 'Solid Modal' || lastProduct.dataset.category === 'Printed Modal' || lastProduct.dataset.category === 'Bamboo Jersey' || lastProduct.dataset.category === 'Liquid Jersey' || lastProduct.dataset.category === 'Premium Jersey' || lastProduct.dataset.category === 'Cotton Jersey') && !colorPanel.hidden);
         if (isSku) { productModalCard.classList.add('sku-layout'); }
         else { productModalCard.classList.remove('sku-layout'); skuCaption.hidden = true; }
         if (isSku && selectedSkuNumber) { showSkuPreview(selectedSkuNumber); }
@@ -574,6 +574,7 @@
         else if (product && product.dataset.category === 'Bamboo Jersey') { skuSet = BAMBOO_SKU_NUMBERS; currentSkuDir = 'bamboo-sku'; }
         else if (product && product.dataset.category === 'Liquid Jersey') { skuSet = LIQUID_SKU_NUMBERS; currentSkuDir = 'liquid-sku'; }
         else if (product && product.dataset.category === 'Premium Jersey') { skuSet = PREMIUM_SKU_NUMBERS; currentSkuDir = 'premium-sku'; }
+        else if (product && product.dataset.category === 'Cotton Jersey') { skuSet = PREMIUM_SKU_NUMBERS; currentSkuDir = 'premium-sku'; }
         if (skuSet) {
           var html = '';
           for (var i = 0; i < skuSet.length; i++) {
