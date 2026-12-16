@@ -513,14 +513,17 @@
       });
       var ASSET_PREFIX = '../';
       var MODAL_SKU_NUMBERS = [1, 2, 3, 4, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59];
+      var PRINTED_SKU_NUMBERS = [];
+      for (var printedSku = 1; printedSku <= 93; printedSku++) { PRINTED_SKU_NUMBERS.push(printedSku); }
+      var currentSkuDir = 'modal-sku';
       var colorGridEl = document.getElementById('color-grid');
       var defaultColorGridHTML = colorGridEl.innerHTML;
       var productModalCard = document.querySelector('.product-modal-card');
       var skuCaption = document.getElementById('sku-preview-caption');
       var selectedSkuNumber = null;
       function padSku(n) { return (n < 10 ? '0' : '') + n; }
-      function skuThumbSrc(n) { return ASSET_PREFIX + 'assets/images/modal-sku/' + padSku(n) + '.jpg'; }
-      function skuLargeSrc(n) { return ASSET_PREFIX + 'assets/images/modal-sku/lg/' + padSku(n) + '.jpg'; }
+      function skuThumbSrc(n) { return ASSET_PREFIX + 'assets/images/' + currentSkuDir + '/' + padSku(n) + '.jpg'; }
+      function skuLargeSrc(n) { return ASSET_PREFIX + 'assets/images/' + currentSkuDir + '/lg/' + padSku(n) + '.jpg'; }
       function showSkuPreview(n) {
         if (!n) return;
         productModalImage.src = skuLargeSrc(n);
@@ -529,7 +532,7 @@
         skuCaption.hidden = false;
       }
       function syncSkuLayout() {
-        var isSku = !!(lastProduct && lastProduct.dataset.category === 'Solid Modal' && !colorPanel.hidden);
+        var isSku = !!(lastProduct && (lastProduct.dataset.category === 'Solid Modal' || lastProduct.dataset.category === 'Printed Modal') && !colorPanel.hidden);
         if (isSku) { productModalCard.classList.add('sku-layout'); }
         else { productModalCard.classList.remove('sku-layout'); skuCaption.hidden = true; }
         if (isSku && selectedSkuNumber) { showSkuPreview(selectedSkuNumber); }
@@ -560,18 +563,21 @@
         };
       }
       function renderColourGrid(product) {
-        if (product && product.dataset.category === 'Solid Modal') {
+        var skuSet = null;
+        if (product && product.dataset.category === 'Solid Modal') { skuSet = MODAL_SKU_NUMBERS; currentSkuDir = 'modal-sku'; }
+        else if (product && product.dataset.category === 'Printed Modal') { skuSet = PRINTED_SKU_NUMBERS; currentSkuDir = 'printed-sku'; }
+        if (skuSet) {
           var html = '';
-          for (var i = 0; i < MODAL_SKU_NUMBERS.length; i++) {
-            var n = MODAL_SKU_NUMBERS[i];
+          for (var i = 0; i < skuSet.length; i++) {
+            var n = skuSet[i];
             html += '<button class="color-swatch sku-swatch' + (i === 0 ? ' active' : '') + '" type="button" data-sku="' + n + '" data-color="No. ' + n + '" aria-label="Colour No. ' + n + '">' +
               '<span class="sku-thumb"><img src="' + skuThumbSrc(n) + '" alt="Colour No. ' + n + '" loading="lazy"></span>' +
               '<span class="sku-num">' + n + '</span></button>';
           }
           colorGridEl.innerHTML = html;
           colorGridEl.classList.add('sku-mode');
-          selectedSkuNumber = MODAL_SKU_NUMBERS[0];
-          selectedColor.textContent = 'No. ' + MODAL_SKU_NUMBERS[0];
+          selectedSkuNumber = skuSet[0];
+          selectedColor.textContent = 'No. ' + skuSet[0];
         } else {
           colorGridEl.innerHTML = defaultColorGridHTML;
           colorGridEl.classList.remove('sku-mode');
