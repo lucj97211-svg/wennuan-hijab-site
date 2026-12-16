@@ -118,11 +118,20 @@
     .sku-swatch.active .sku-num { color: var(--sage-dark); font-weight: 700; }
     @media (max-width: 900px) {
       .product-modal-card.sku-layout { width: 100%; grid-template-columns: 1fr; gap: 20px; }
-      .product-modal-card.sku-layout .product-modal-media { order: 0; position: static; }
+      .product-modal-card.sku-layout .product-modal-media { order: 0; position: relative; }
       .color-grid.sku-mode { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 10px; }
     }
     .modal-actions { display:flex; gap: 10px; flex-wrap:wrap; margin-top: 24px; }
     .modal-actions .btn { min-height: 42px; }
+    .sku-dock { display:none; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .product-modal-card.sku-layout .sku-dock { display:flex; }
+    .product-modal-card.sku-layout .sku-dock .btn { flex:1 1 150px; }
+    .product-modal-card.sku-layout .color-panel .modal-actions { display:none; }
+    .product-modal-card.sku-layout .product-modal-media img { display:block; }
+    .sku-preview-frame { position:relative; height:100%; }
+    .product-modal-card.sku-layout .sku-preview-frame { height:auto; }
+    .sku-dock-status { margin:10px 0 0; padding:9px 12px; color:#fffdf8; background:var(--sage-dark); font:11px/1.4 var(--mono); letter-spacing:.05em; text-align:center; }
+    .sku-dock-status[hidden] { display:none; }
     @media (max-width: 640px) { .product-modal-card { grid-template-columns: 1fr; padding: 20px; } .product-modal-media, .product-modal-media img { min-height: 260px; } .product-modal-body { padding: 0; } }
     .manifesto { color: #f9f5ec; background: var(--sage-dark); }
     .manifesto-grid { display:grid; grid-template-columns: .9fr 1.1fr; gap: 70px; align-items:center; }
@@ -343,7 +352,10 @@
   <div class="product-modal" id="product-modal" aria-hidden="true">
     <div class="product-modal-card" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
       <button class="product-modal-close" id="product-modal-close" type="button" aria-label="Close product window">×</button>
-      <div class="product-modal-media"><img id="product-modal-image" src="" alt=""><span class="sku-preview-caption" id="sku-preview-caption" hidden></span></div>
+      <div class="product-modal-media"><div class="sku-preview-frame"><img id="product-modal-image" src="" alt=""><span class="sku-preview-caption" id="sku-preview-caption" hidden></span></div>
+        <div class="modal-actions sku-dock"><button class="btn btn-gold add-to-quote" type="button">Add this colour to quote</button><button class="btn btn-outline modal-close-action" type="button">Back to collection</button></div>
+        <p class="sku-dock-status" id="modal-toast" role="status" aria-live="polite" hidden></p>
+      </div>
       <div class="product-modal-body">
         <span class="eyebrow" id="product-modal-family">Solid Modal</span>
         <h2 id="product-modal-title">Product details</h2>
@@ -436,6 +448,15 @@
           return '<div class="cart-item"><img class="cart-item-image" src="' + item.image + '" alt="' + item.name + '"><div><h3 class="cart-item-name">' + item.name + '</h3><div class="cart-item-meta">' + item.family + ' · ' + item.color + '<br>' + item.price + ' · MOQ ' + item.moq + '</div><div class="cart-item-bottom"><div class="cart-qty"><button type="button" data-cart-action="minus" data-index="' + index + '" aria-label="Decrease quantity">−</button><span>' + item.quantity + '</span><button type="button" data-cart-action="plus" data-index="' + index + '" aria-label="Increase quantity">＋</button></div><button class="cart-remove" type="button" data-cart-action="remove" data-index="' + index + '">Remove</button></div></div></div>';
         }).join('');
       }
+      var modalToast = document.getElementById('modal-toast');
+      var modalToastTimer = null;
+      function showModalToast(message) {
+        if (!modalToast) return;
+        modalToast.textContent = message;
+        modalToast.hidden = false;
+        if (modalToastTimer) { clearTimeout(modalToastTimer); }
+        modalToastTimer = setTimeout(function () { modalToast.hidden = true; }, 2600);
+      }
       function addToQuote() {
         if (!lastProduct) return;
         var color = selectedColor.textContent || 'Sand';
@@ -444,6 +465,10 @@
         if (existing) existing.quantity += 1;
         else quoteItems.push({ key: key, name: lastProduct.dataset.name, family: lastProduct.dataset.family, color: color, spec: lastProduct.dataset.spec, moq: lastProduct.dataset.moq, price: lastProduct.dataset.price, image: lastProduct.dataset.image, quantity: 1 });
         renderCart();
+        if (!colorPanel.hidden) {
+          showModalToast(color + ' added to quote \u00b7 ' + cartTotalItems.textContent + ' in basket');
+          return;
+        }
         closeProductModal();
         var basket = document.getElementById('quote-panel');
         basket.classList.add('open');
@@ -559,7 +584,7 @@
         syncSkuLayout();
       }
       document.querySelectorAll('.add-to-quote').forEach(function (button) { button.addEventListener('click', addToQuote); });
-      function closeProductModal() { productModal.classList.remove('open'); productModal.setAttribute('aria-hidden', 'true'); }
+      function closeProductModal() { productModal.classList.remove('open'); productModal.setAttribute('aria-hidden', 'true'); if (modalToast) { modalToast.hidden = true; } }
       document.getElementById('product-modal-close').addEventListener('click', closeProductModal);
       document.querySelectorAll('.modal-close-action').forEach(function (button) { button.addEventListener('click', closeProductModal); });
       productModal.addEventListener('click', function (event) { if (event.target === productModal) closeProductModal(); });
