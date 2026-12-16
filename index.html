@@ -516,6 +516,8 @@
       for (var printedSku = 1; printedSku <= 93; printedSku++) { PRINTED_SKU_NUMBERS.push(printedSku); }
       var BAMBOO_SKU_NUMBERS = [];
       for (var bambooSku = 1; bambooSku <= 92; bambooSku++) { BAMBOO_SKU_NUMBERS.push(bambooSku); }
+      var LIQUID_SKU_NUMBERS = [];
+      for (var liquidSku = 1; liquidSku <= 48; liquidSku++) { LIQUID_SKU_NUMBERS.push(liquidSku); }
       var currentSkuDir = 'modal-sku';
       var colorGridEl = document.getElementById('color-grid');
       var defaultColorGridHTML = colorGridEl.innerHTML;
@@ -533,7 +535,7 @@
         skuCaption.hidden = false;
       }
       function syncSkuLayout() {
-        var isSku = !!(lastProduct && (lastProduct.dataset.category === 'Solid Modal' || lastProduct.dataset.category === 'Printed Modal' || lastProduct.dataset.category === 'Bamboo Jersey') && !colorPanel.hidden);
+        var isSku = !!(lastProduct && (lastProduct.dataset.category === 'Solid Modal' || lastProduct.dataset.category === 'Printed Modal' || lastProduct.dataset.category === 'Bamboo Jersey' || lastProduct.dataset.category === 'Liquid Jersey') && !colorPanel.hidden);
         if (isSku) { productModalCard.classList.add('sku-layout'); }
         else { productModalCard.classList.remove('sku-layout'); skuCaption.hidden = true; }
         if (isSku && selectedSkuNumber) { showSkuPreview(selectedSkuNumber); }
@@ -568,6 +570,7 @@
         if (product && product.dataset.category === 'Solid Modal') { skuSet = MODAL_SKU_NUMBERS; currentSkuDir = 'modal-sku'; }
         else if (product && product.dataset.category === 'Printed Modal') { skuSet = PRINTED_SKU_NUMBERS; currentSkuDir = 'printed-sku'; }
         else if (product && product.dataset.category === 'Bamboo Jersey') { skuSet = BAMBOO_SKU_NUMBERS; currentSkuDir = 'bamboo-sku'; }
+        else if (product && product.dataset.category === 'Liquid Jersey') { skuSet = LIQUID_SKU_NUMBERS; currentSkuDir = 'liquid-sku'; }
         if (skuSet) {
           var html = '';
           for (var i = 0; i < skuSet.length; i++) {
